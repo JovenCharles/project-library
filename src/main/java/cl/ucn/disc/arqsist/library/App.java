@@ -60,8 +60,15 @@ public final class App {
 
         log.info("Creating the database");
 
+        String jdbcUrl =
+                System.getenv()
+                        .getOrDefault(
+                                "DB_URL",
+                                "jdbc:sqlite:database.db"
+                        );
+
         Database db =
-                new Database("jdbc:sqlite:database.db");
+                new Database(jdbcUrl);
 
         log.info("Seeding the database if empty");
         db.seedIfEmpty();
