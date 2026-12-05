@@ -18,11 +18,11 @@ Model used: **GPT-5.6 Sol**
 
 **Prompt**
 
-> ¿Está bien crear `member.proto` dentro de `src/main/proto`?
+> ¿Está bien crear `member.proto` dentro de `../src/main/proto`?
 
 **Files changed**
 
-- `src/main/proto/member.proto`
+- `../src/main/proto/member.proto`
 
 ---
 
@@ -34,7 +34,7 @@ Model used: **GPT-5.6 Sol**
 
 **Files changed**
 
-- `src/main/java/cl/ucn/disc/arqsist/library/service/MemberService.java`
+- `../src/main/java/cl/ucn/disc/arqsist/library/service/MemberService.java`
 
 ---
 
@@ -46,7 +46,7 @@ Model used: **GPT-5.6 Sol**
 
 **Files changed**
 
-- `src/main/java/cl/ucn/disc/arqsist/library/grpc/MemberGrpcService.java`
+- `../src/main/java/cl/ucn/disc/arqsist/library/grpc/MemberGrpcService.java`
 
 ---
 
@@ -70,7 +70,7 @@ Model used: **GPT-5.6 Sol**
 
 **Files changed**
 
-- `src/main/java/cl/ucn/disc/arqsist/library/App.java`
+- `../src/main/java/cl/ucn/disc/arqsist/library/App.java`
 
 ---
 
@@ -82,7 +82,7 @@ Model used: **GPT-5.6 Sol**
 
 **Files changed**
 
-- `src/main/java/cl/ucn/disc/arqsist/library/grpc/MemberClient.java`
+- `../src/main/java/cl/ucn/disc/arqsist/library/grpc/MemberClient.java`
 
 ---
 
@@ -94,8 +94,8 @@ Model used: **GPT-5.6 Sol**
 
 **Files changed**
 
-- `src/main/java/cl/ucn/disc/arqsist/library/MemberClientApp.java`
-- `build.gradle`
+- `../src/main/java/cl/ucn/disc/arqsist/library/MemberClientApp.java`
+- `../build.gradle`
 
 ---
 
@@ -131,7 +131,7 @@ Model used: **GPT-5.6 Sol**
 
 **Files changed**
 
-- `src/test/java/cl/ucn/disc/arqsist/library/MemberGrpcTest.java`
+- `../src/test/java/cl/ucn/disc/arqsist/library/MemberGrpcTest.java`
 
 ---
 
@@ -143,7 +143,7 @@ Model used: **GPT-5.6 Sol**
 
 **Files changed**
 
-- `src/test/java/cl/ucn/disc/arqsist/library/MemberGrpcTest.java`
+- `../src/test/java/cl/ucn/disc/arqsist/library/MemberGrpcTest.java`
 
 ---
 
@@ -167,7 +167,7 @@ Model used: **GPT-5.6 Sol**
 
 **Files changed**
 
-- `README.md`
+- `../README.md`
 
 ---
 
@@ -179,7 +179,7 @@ Model used: **GPT-5.6 Sol**
 
 **Files changed**
 
-- `docs/class-diagram.puml`
+- `class-diagram.puml`
 
 ---
 
@@ -191,7 +191,7 @@ Model used: **GPT-5.6 Sol**
 
 **Files changed**
 
-- `src/main/proto/member.proto`
+- `../src/main/proto/member.proto`
 
 ---
 
@@ -203,7 +203,7 @@ Model used: **GPT-5.6 Sol**
 
 **Files changed**
 
-- `src/main/java/cl/ucn/disc/arqsist/library/dao/MemberDao.java`
+- `../src/main/java/cl/ucn/disc/arqsist/library/dao/MemberDao.java`
 
 ---
 
@@ -215,7 +215,7 @@ Model used: **GPT-5.6 Sol**
 
 **Files changed**
 
-- `src/main/java/cl/ucn/disc/arqsist/library/service/MemberService.java`
+- `../src/main/java/cl/ucn/disc/arqsist/library/service/MemberService.java`
 
 ---
 
@@ -227,7 +227,7 @@ Model used: **GPT-5.6 Sol**
 
 **Files changed**
 
-- `src/main/java/cl/ucn/disc/arqsist/library/grpc/MemberGrpcService.java`
+- `../src/main/java/cl/ucn/disc/arqsist/library/grpc/MemberGrpcService.java`
 
 ---
 
@@ -239,7 +239,7 @@ Model used: **GPT-5.6 Sol**
 
 **Files changed**
 
-- `src/main/java/cl/ucn/disc/arqsist/library/grpc/MemberClient.java`
+- `../src/main/java/cl/ucn/disc/arqsist/library/grpc/MemberClient.java`
 
 ---
 
@@ -251,7 +251,7 @@ Model used: **GPT-5.6 Sol**
 
 **Files changed**
 
-- `src/test/java/cl/ucn/disc/arqsist/library/MemberSearchTest.java`
+- `../src/test/java/cl/ucn/disc/arqsist/library/MemberSearchTest.java`
 
 ---
 
@@ -263,7 +263,7 @@ Model used: **GPT-5.6 Sol**
 
 **Files changed**
 
-- `src/main/java/cl/ucn/disc/arqsist/library/dao/MemberDao.java`
+- `../src/main/java/cl/ucn/disc/arqsist/library/dao/MemberDao.java`
 
 ---
 
