@@ -42,7 +42,7 @@ The page is plain HTML + Bulma CSS + a single `app.js`. It calls the REST endpoi
 
 The application uses a layered monolithic architecture.
 
-```text id="3zlhhs"
+```text
 controller ──▶ service ──▶ dao ──▶ model
 ```
 
@@ -62,19 +62,19 @@ The application also starts the gRPC server for the member module.
 
 Static frontend files are stored in:
 
-```text id="y5m2lx"
+```text
 src/main/resources/public/
 ```
 
 The class diagram is stored in:
 
-```text id="yi12b5"
+```text
 docs/class-diagram.puml
 ```
 
 ## Project structure
 
-```text id="2b9zn9"
+```text
 src/main/java/cl/ucn/disc/arqsist/library/
 ├── App.java
 ├── MemberClientApp.java
@@ -87,6 +87,7 @@ src/main/java/cl/ucn/disc/arqsist/library/
 ├── grpc/
 ├── model/
 └── service/
+    └── Page.java
 
 src/main/proto/
 └── member.proto
@@ -96,11 +97,14 @@ src/main/resources/public/
 └── app.js
 
 src/test/java/...
+└── BookPaginationTest.java
+
 docs/
 ├── bench/
 │   ├── book-ids.csv
 │   ├── library.jmx
-│   └── baseline/
+│   ├── baseline/
+│   └── after/
 ├── benchmark-stage-4.md
 ├── class-diagram.puml
 ├── prompts-stage-2.md
@@ -134,13 +138,13 @@ Run the application with:
 
 Then open:
 
-```text id="wukqc8"
+```text
 http://localhost:7070
 ```
 
 By default, the application uses:
 
-```text id="nz5rnx"
+```text
 jdbc:sqlite:database.db
 ```
 
@@ -148,7 +152,7 @@ The database URL can also be selected using the `DB_URL` environment variable.
 
 For example, on PowerShell:
 
-```powershell id="gzmek6"
+```powershell
 $env:DB_URL = 'jdbc:sqlite:database-bench.db'
 ./gradlew run
 ```
@@ -159,7 +163,7 @@ For measured performance tests, the installed distribution should be used instea
 
 | Method | Path | Description |
 |---|---|---|
-| GET | `/books` | List all books |
+| GET | `/books?page=1&size=20` | List books using pagination. Defaults: `page=1`, `size=20`; maximum `size=100` |
 | POST | `/books` | Add a book `{title, author, isbn, totalCopies}` |
 | GET | `/books/{id}` | Get one book |
 | GET | `/members` | List all members |
@@ -174,19 +178,54 @@ For measured performance tests, the installed distribution should be used instea
 
 All REST responses are JSON.
 
+### Book pagination
+
+`GET /books` supports pagination.
+
+The parameters are:
+
+- `page`: page number, starting at `1`. Default: `1`.
+- `size`: number of books per page. Default: `20`.
+- Maximum page size: `100`.
+
+Example:
+
+```text
+GET /books?page=2&size=50
+```
+
+The response has the following structure:
+
+```json
+{
+  "items": [],
+  "page": 2,
+  "size": 50,
+  "total": 10000
+}
+```
+
+Books are returned in ascending `id` order.
+
+Invalid values such as `page < 1`, `size < 1`, or `size > 100` return HTTP 400.
+
+A page after the last available page returns an empty `items` array while preserving the real `total`.
+
+`GET /books/{id}` remains unchanged.
+
 ## gRPC API
 
 The member module is also exposed through a gRPC service.
 
 The contract is located at:
 
-```text id="do1xmx"
+```text
 src/main/proto/member.proto
 ```
 
 The gRPC server listens on:
 
-```text id="g1k5dw"
+```text
 127.0.0.1:50051
 ```
 
@@ -223,6 +262,18 @@ Add a book:
 curl -X POST http://localhost:7070/books \
   -H "Content-Type: application/json" \
   -d '{"title":"Clean Architecture","author":"Robert C. Martin","isbn":"9780134494166","totalCopies":2}'
+```
+
+List the first 20 books:
+
+```bash
+curl "http://localhost:7070/books"
+```
+
+List the second page with 50 books:
+
+```bash
+curl "http://localhost:7070/books?page=2&size=50"
 ```
 
 Check out book `1` to member `1`:
@@ -271,7 +322,7 @@ Generate the benchmark dataset with:
 
 The task creates:
 
-```text id="syp6n3"
+```text
 database-bench.db
 docs/bench/book-ids.csv
 ```
@@ -282,20 +333,20 @@ The benchmark database is intentionally separate from the normal application dat
 
 First create the application distribution and stop the Gradle daemon:
 
-```powershell id="qbfkr4"
+```powershell
 .\gradlew.bat installDist
 .\gradlew.bat --stop
 ```
 
 Then configure the benchmark database:
 
-```powershell id="btl92s"
+```powershell
 $env:DB_URL = 'jdbc:sqlite:database-bench.db'
 ```
 
 Start the installed application:
 
-```powershell id="36qoqi"
+```powershell
 build\install\library\bin\library.bat
 ```
 
@@ -319,15 +370,15 @@ Two tools are used:
 
 The tested concurrency levels are:
 
-```text id="crdcjs"
+```text
 1, 10, 50, 100
 ```
 
-Each concurrency level uses a warm-up followed by three measured runs.
+Each concurrency level uses one warm-up followed by three measured runs.
 
 The load tests send:
 
-```text id="fay85q"
+```text
 Accept-Encoding: gzip
 ```
 
@@ -335,13 +386,13 @@ Accept-Encoding: gzip
 
 The JMeter test plan is stored at:
 
-```text id="9yraqr"
+```text
 docs/bench/library.jmx
 ```
 
 The plan reads benchmark book IDs from:
 
-```text id="hjwqsx"
+```text
 docs/bench/book-ids.csv
 ```
 
@@ -349,7 +400,7 @@ JMeter is executed in command-line mode using `-n`.
 
 Example:
 
-```powershell id="u3r3cn"
+```powershell
 C:\apache-jmeter-5.6.3\bin\jmeter.bat -n `
   -t docs/bench/library.jmx `
   -Jthreads=10 `
@@ -362,13 +413,19 @@ C:\apache-jmeter-5.6.3\bin\jmeter.bat -n `
 
 Raw baseline evidence is stored in:
 
-```text id="882d5e"
+```text
 docs/bench/baseline/
+```
+
+Raw measurements after the selected performance improvement are stored in:
+
+```text
+docs/bench/after/
 ```
 
 The complete performance analysis is documented in:
 
-```text id="qni5ak"
+```text
 docs/benchmark-stage-4.md
 ```
 
@@ -387,25 +444,53 @@ Median measurements obtained during the baseline were approximately:
 
 ApacheBench completed these runs without failed requests.
 
-During JMeter testing, concurrency levels 1, 10 and 50 were executed without errors. At 100 threads, non-zero error rates were observed, indicating that the application begins to reach a stability limit under this benchmark workload.
+During JMeter testing, concurrency levels 1, 10 and 50 were executed without errors.
+
+At 100 threads, non-zero error rates were observed during the baseline. This indicates that the application approaches a stability limit under the benchmark workload.
 
 ### JVM configuration
 
-The application benchmark configuration uses a fixed heap:
+The benchmark application uses a fixed heap:
 
-```text id="xlp9zq"
+```text
 -Xms512m -Xmx512m
 ```
 
-This configuration is intended to keep the environment consistent between benchmark executions.
+This keeps the environment consistent between baseline and after measurements.
 
-### Selected improvement
+### Selected improvement: Pagination
 
-The baseline indicates that `GET /books` is expensive because the complete collection of 10,000 books is returned and serialized for every request.
+Stage 4 implements pagination for `GET /books`.
 
-Pagination was identified as the proposed improvement technique because limiting the result set should reduce response size and p95 latency.
+The endpoint accepts:
 
-The detailed baseline, methodology, limitations and comparison are documented in `docs/benchmark-stage-4.md`.
+- `page`: page number, starting at `1`. Default: `1`.
+- `size`: number of books per page. Default: `20`.
+- Maximum page size: `100`.
+
+The browser UI requests:
+
+```text
+GET /books?page=1&size=100
+```
+
+It displays the first 100 books and uses the `total` field returned by the server to display the total number of books in the database.
+
+The implementation limits the number of records read and serialized for each request.
+
+This directly addresses the unbounded result set present in the baseline implementation.
+
+The primary performance metric for pagination is the p95 latency of `GET /books` at concurrency 50.
+
+The required improvement is a reduction of at least 20%.
+
+Response size is also reported as a secondary metric.
+
+The detailed baseline, methodology, after measurements, comparison, and threats to validity are documented in:
+
+```text
+docs/benchmark-stage-4.md
+```
 
 ## Build & tests
 
@@ -415,10 +500,16 @@ Run the complete build with:
 ./gradlew build
 ```
 
-Run the tests with:
+Run all tests with:
 
 ```bash
 ./gradlew test
+```
+
+Run the pagination test with:
+
+```bash
+./gradlew test --tests BookPaginationTest
 ```
 
 Generate the benchmark data with:
