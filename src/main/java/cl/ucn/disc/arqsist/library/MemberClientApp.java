@@ -31,9 +31,22 @@ public final class MemberClientApp {
      */
     public static void main(String[] args) {
 
+        String grpcTargetHost =
+                System.getenv()
+                        .getOrDefault(
+                                "GRPC_TARGET_HOST",
+                                MemberGrpcService.HOST
+                        );
+
+        log.info(
+                "Connecting to the member gRPC server on {}:{}",
+                grpcTargetHost,
+                MemberGrpcService.PORT
+        );
+
         try (MemberClient client =
                      new MemberClient(
-                             MemberGrpcService.HOST,
+                             grpcTargetHost,
                              MemberGrpcService.PORT
                      )) {
 

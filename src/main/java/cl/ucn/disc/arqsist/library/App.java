@@ -60,12 +60,18 @@ public final class App {
 
         log.info("Creating the database");
 
+        String dbPath = System.getenv("DB_PATH");
+
         String jdbcUrl =
-                System.getenv()
+                dbPath != null && !dbPath.isBlank()
+                        ? "jdbc:sqlite:" + dbPath
+                        : System.getenv()
                         .getOrDefault(
                                 "DB_URL",
                                 "jdbc:sqlite:database.db"
                         );
+
+        log.info("Using database: {}", jdbcUrl);
 
         Database db =
                 new Database(jdbcUrl);
@@ -117,9 +123,16 @@ public final class App {
                         clock
                 );
 
+        String grpcBindHost =
+                System.getenv()
+                        .getOrDefault(
+                                "GRPC_BIND_HOST",
+                                MemberGrpcService.HOST
+                        );
+
         log.info(
                 "Starting the member gRPC server on {}:{}",
-                MemberGrpcService.HOST,
+                grpcBindHost,
                 MemberGrpcService.PORT
         );
 
@@ -127,7 +140,7 @@ public final class App {
                 NettyServerBuilder
                         .forAddress(
                                 new InetSocketAddress(
-                                        MemberGrpcService.HOST,
+                                        grpcBindHost,
                                         MemberGrpcService.PORT
                                 )
                         )
