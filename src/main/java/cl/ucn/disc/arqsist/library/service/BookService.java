@@ -7,8 +7,6 @@ package cl.ucn.disc.arqsist.library.service;
 import cl.ucn.disc.arqsist.library.dao.BookDao;
 import cl.ucn.disc.arqsist.library.model.Book;
 
-import java.util.List;
-
 /**
  * Provides operations related to books and their inventory.
  */
@@ -29,12 +27,33 @@ public final class BookService {
     }
 
     /**
-     * Returns all books.
+     * Returns one page of books.
      *
-     * @return the list of books
+     * @param page page number, starting at 1
+     * @param size number of books per page
+     * @return the requested page
+     * @throws IllegalArgumentException if page or size is invalid
      */
-    public List<Book> listAll() {
-        return dao.findAll();
+    public Page<Book> listPage(int page, int size) {
+        if (page < 1) {
+            throw new IllegalArgumentException("page must be >= 1");
+        }
+
+        if (size < 1 || size > 100) {
+            throw new IllegalArgumentException(
+                    "size must be between 1 and 100"
+            );
+        }
+
+        long total = dao.count();
+        long offset = (long) (page - 1) * size;
+
+        return new Page<>(
+                dao.listPage(offset, size),
+                page,
+                size,
+                total
+        );
     }
 
     /**

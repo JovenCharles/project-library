@@ -7,6 +7,7 @@ package cl.ucn.disc.arqsist.library.controller;
 import cl.ucn.disc.arqsist.library.model.Book;
 import cl.ucn.disc.arqsist.library.service.BookService;
 import io.javalin.config.JavalinConfig;
+import io.javalin.http.Context;
 
 /**
  * Registers HTTP routes related to books.
@@ -35,7 +36,12 @@ public final class BookController {
     public void register(JavalinConfig config) {
         config.routes.get(
                 "/books",
-                ctx -> ctx.json(service.listAll())
+                ctx -> {
+                    int page = intParam(ctx, "page", 1);
+                    int size = intParam(ctx, "size", 20);
+
+                    ctx.json(service.listPage(page, size));
+                }
         );
 
         config.routes.get(
@@ -55,5 +61,25 @@ public final class BookController {
                         )
                 )
         );
+    }
+
+    /**
+     * Reads an integer query parameter.
+     *
+     * @param ctx request context
+     * @param name parameter name
+     * @param defaultValue value used when the parameter is absent
+     * @return parsed integer value
+     */
+    private static int intParam(
+            Context ctx,
+            String name,
+            int defaultValue
+    ) {
+        String value = ctx.queryParam(name);
+
+        return value == null
+                ? defaultValue
+                : Integer.parseInt(value);
     }
 }
