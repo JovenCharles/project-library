@@ -1,0 +1,22 @@
+@startuml
+!include <C4/C4_Context>
+
+title C4 Level 1 — Library System Context
+
+Person(librarian, "Librarian", "Manages books, members, loans and reservations.")
+
+Person(operator, "CLI Operator", "Queries member information from the command line.")
+
+System(library, "Project Library", "Manages the library collection, members, loans and reservations.")
+
+System_Ext(jsdelivr, "jsDelivr", "Provides the styles for the browser interface.")
+
+System_Ext(cdnjs, "cdnjs", "Provides icons for the browser interface.")
+
+Rel(librarian, library, "Manages library operations")
+Rel(operator, library, "Queries member information")
+Rel(library, jsdelivr, "Loads interface styles")
+Rel(library, cdnjs, "Loads interface icons")
+
+SHOW_LEGEND()
+@enduml

@@ -1,0 +1,71 @@
+@startuml
+!include <C4/C4_Component>
+
+title C4 Level 3 — Java Application Components
+
+Container(browser, "Browser UI", "HTML, JavaScript", "Uses the REST API.")
+
+Container(cli, "Member Client", "Java, gRPC", "Calls the member RPCs.")
+
+ContainerDb(database, "Library Database", "SQLite", "Stores library records.")
+
+Container_Boundary(app, "Library Java Application") {
+
+    Component(controllers, "REST Controllers", "Javalin handlers", "Handle HTTP requests for books, members, loans and reservations.")
+
+    Component(grpc, "Member gRPC Adapter", "gRPC Java", "Handles member RPC requests.")
+
+    Component(bookService, "Book Service", "Java", "Manages the book catalog, pagination and available copies.")
+
+    Component(memberService, "Member Service", "Java", "Registers, retrieves and searches members.")
+
+    Component(loanService, "Loan Service", "Java", "Manages loans, returns and overdue fees.")
+
+    Component(reservationService, "Reservation Service", "Java", "Manages reservations and fulfillment.")
+
+    Component(bookDao, "Book DAO", "ORMLite DAO", "Accesses book records.")
+
+    Component(memberDao, "Member DAO", "ORMLite DAO", "Accesses member records.")
+
+    Component(loanDao, "Loan DAO", "ORMLite DAO", "Accesses loan records.")
+
+    Component(reservationDao, "Reservation DAO", "ORMLite DAO", "Accesses reservation records.")
+
+    Component(dbAccess, "Database Access", "ORMLite, JDBC", "Manages the connection source and database initialization.")
+
+    Component(policy, "Loan Policy", "Java", "Defines the loan period and overdue fee rules.")
+}
+
+Rel(browser, controllers, "Calls REST operations", "HTTP/JSON :7070")
+Rel(cli, grpc, "Calls member operations", "gRPC/Protobuf :50051")
+
+Rel(controllers, bookService, "Manages books", "Java calls")
+Rel(controllers, memberService, "Manages members", "Java calls")
+Rel(controllers, loanService, "Manages loans", "Java calls")
+Rel(controllers, reservationService, "Manages reservations", "Java calls")
+
+Rel(grpc, memberService, "Delegates member operations", "Java calls")
+
+Rel(bookService, bookDao, "Reads and writes books", "Java calls")
+Rel(memberService, memberDao, "Reads and writes members", "Java calls")
+
+Rel(loanService, loanDao, "Reads and writes loans", "Java calls")
+Rel(loanService, memberDao, "Retrieves members", "Java calls")
+Rel(loanService, bookService, "Manages available copies", "Java calls")
+Rel(loanService, policy, "Calculates dates and fees", "Java calls")
+
+Rel(reservationService, reservationDao, "Reads and writes reservations", "Java calls")
+Rel(reservationService, memberDao, "Retrieves members", "Java calls")
+Rel(reservationService, loanDao, "Creates loans", "Java calls")
+Rel(reservationService, bookService, "Retrieves and borrows books", "Java calls")
+Rel(reservationService, policy, "Calculates loan due dates", "Java calls")
+
+Rel(bookDao, dbAccess, "Uses connection source", "ORMLite")
+Rel(memberDao, dbAccess, "Uses connection source", "ORMLite")
+Rel(loanDao, dbAccess, "Uses connection source", "ORMLite")
+Rel(reservationDao, dbAccess, "Uses connection source", "ORMLite")
+
+Rel(dbAccess, database, "Executes database operations", "JDBC/SQL")
+
+SHOW_LEGEND()
+@enduml

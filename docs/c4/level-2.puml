@@ -1,0 +1,43 @@
+@startuml
+!include <C4/C4_Container>
+
+title C4 Level 2 — Library Containers
+
+Person(librarian, "Librarian", "Manages the library.")
+Person(operator, "CLI Operator", "Queries members.")
+
+System_Ext(jsdelivr, "jsDelivr", "Bulma CSS provider.")
+System_Ext(cdnjs, "cdnjs", "Font Awesome provider.")
+
+System_Boundary(library, "Project Library") {
+
+    Container(browser, "Browser UI", "HTML, Bulma, JavaScript", "Displays and manages library records.")
+
+    Container(cli, "Member Client", "Java 21, gRPC", "Queries members from the command line.")
+
+    Container_Boundary(jvm, "Shared Java JVM") {
+
+        Container(rest, "REST Server", "Java 21, Javalin 7", "Serves static files and provides the REST API.")
+
+        Container(grpc, "gRPC Server", "Java 21, gRPC", "Provides the member RPC operations.")
+    }
+
+    ContainerDb(database, "Library Database", "SQLite", "Stores books, members, loans and reservations.")
+}
+
+Rel(librarian, browser, "Uses", "Browser interaction")
+Rel(operator, cli, "Executes", "Command line")
+
+Rel(browser, rest, "Loads static files and calls REST endpoints", "HTTP/JSON :7070")
+
+Rel(cli, grpc, "Calls member RPCs", "gRPC/Protobuf :50051")
+
+Rel(rest, database, "Reads and writes through services and DAOs", "ORMLite/JDBC/SQL")
+
+Rel(grpc, database, "Accesses members through shared services and DAOs", "ORMLite/JDBC/SQL")
+
+Rel(browser, jsdelivr, "Downloads Bulma CSS", "HTTPS :443")
+Rel(browser, cdnjs, "Downloads Font Awesome", "HTTPS :443")
+
+SHOW_LEGEND()
+@enduml
