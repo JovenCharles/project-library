@@ -1,0 +1,56 @@
+services:
+
+  library:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    image: library:stage5
+
+    ports:
+      - "7070:7070"
+      - "127.0.0.1:50051:50051"
+
+    environment:
+      DB_PATH: /data/database.db
+      GRPC_BIND_HOST: "0.0.0.0"
+      JAVA_OPTS: "-Xms512m -Xmx512m"
+
+    volumes:
+      - library-data:/data
+
+    restart: unless-stopped
+
+    # Check the REST port with Bash without installing curl.
+    healthcheck:
+      test: ["CMD", "bash", "-c", "</dev/tcp/127.0.0.1/7070"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 15s
+
+  member-client:
+    image: library:stage5
+
+    environment:
+      GRPC_TARGET_HOST: library
+
+    entrypoint:
+      - java
+      - "-cp"
+      - "/app/lib/*"
+      - cl.ucn.disc.arqsist.library.MemberClientApp
+
+    command: []
+
+    depends_on:
+      library:
+        condition: service_healthy
+
+    profiles:
+      - tools
+
+    restart: "no"
+
+volumes:
+  library-data:
