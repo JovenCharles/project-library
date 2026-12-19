@@ -254,6 +254,140 @@ In another terminal, the example client can be executed with:
 ./gradlew runClient
 ```
 
+
+## Docker
+
+The library application runs in Docker with Java 21.
+Docker Compose manages the application, network, and persistent database storage.
+
+### Build and start
+
+Build the image and start the library service:
+
+```bash
+docker compose up -d --build
+```
+
+Open the web interface at http://localhost:7070.
+
+Check the container status:
+
+```bash
+docker compose ps
+```
+
+View the application logs:
+
+```bash
+docker compose logs -f library
+```
+
+Stop and remove the containers:
+
+```bash
+docker compose down
+```
+
+### Member gRPC client
+
+List all registered members:
+
+```bash
+docker compose run --rm member-client
+```
+
+Retrieve a specific member:
+
+```bash
+docker compose run --rm member-client 1
+```
+
+The client connects to the library service at `library:50051`.
+The client returns exit code 0 on success and exit code 1 on failure.
+
+### Database persistence
+
+The named volume `library-data` stores the SQLite database at `/data/database.db`.
+
+Docker Compose preserves this volume when the containers stop or are removed.
+
+To delete the volume and reset the database, run:
+
+```bash
+docker compose down -v
+```
+
+**Warning:** This command permanently deletes the database stored in the Docker volume.
+
+The application inserts the initial sample data when it starts with an empty database.
+
+### Environment variables
+
+| Variable | Local default | Docker Compose value |
+|---|---|---|
+| `DB_PATH` | `database.db` | `/data/database.db` |
+| `GRPC_BIND_HOST` | `127.0.0.1` | `0.0.0.0` |
+| `GRPC_TARGET_HOST` | `127.0.0.1` | `library` |
+
+The application logs the effective configuration during startup.
+
+### Docker image
+
+The Dockerfile uses a multi-stage build.
+The builder stage uses a Java 21 JDK.
+The runtime stage uses a Java 21 JRE.
+
+The runtime image contains the application distribution.
+The container runs as a non-root user with UID 10001.
+
+The measured image sizes are:
+
+| Measurement | Size |
+|---|---:|
+| Uncompressed root filesystem | 352.24 MB |
+| Docker content size | 141 MB |
+| Docker local disk usage | 493 MB |
+
+The uncompressed root filesystem is below 400 MB.
+The reported Docker local disk usage exceeds 400 MB.
+
+The build caches Gradle dependencies separately from the application source code.
+
+### Security limitations
+
+The REST API and gRPC service use unencrypted connections.
+Neither service implements authentication.
+
+Docker Compose publishes the REST API on port 7070.
+The gRPC port 50051 is published only on the host loopback interface.
+
+Use this configuration only in a trusted development environment.
+
+### Acceptance tests
+
+The following results were recorded during Stage 5 validation.
+
+| Test | Observed result |
+|---|---|
+| Docker build | Image built successfully |
+| Web interface | Library interface loaded successfully |
+| REST API | `/members` returned the initial members |
+| gRPC client | Returned members with exit code 0 |
+| Invalid member ID | Returned an error with exit code 1 |
+| Database persistence | New member survived container recreation |
+| Database reset | Volume removal restored the three initial members |
+| Non-root execution | Container reported UID 10001 |
+| Graceful shutdown | Services stopped in approximately 0.955 seconds |
+| Build cache | Dependency layer remained cached after a Java comment change using `docker build` |
+| Compose services | Only the library service ran by default |
+| Image size | Uncompressed root filesystem measured 352.24 MB |
+
+### C4 architecture diagrams
+
+The architecture diagrams are available in [docs/c4-stage-5.md](docs/c4-stage-5.md).
+
+
+
 ## Notes & examples
 
 Add a book:
